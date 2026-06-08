@@ -1,0 +1,15 @@
+<MudNavMenu>
+    <AuthorizeView>
+        <Authorized>
+            <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Pulpit</MudNavLink>
+            <MudNavLink Href="transactions" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.ReceiptLong">Transakcje</MudNavLink>
+            <MudNavLink Href="categories" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">Kategorie</MudNavLink>
+            <MudNavLink Href="recurring" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Repeat">Cykliczne</MudNavLink>
+            <MudNavLink Href="summary" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.BarChart">Podsumowania</MudNavLink>
+        </Authorized>
+        <NotAuthorized>
+            <MudNavLink Href="Account/Login" Icon="@Icons.Material.Filled.Login">Zaloguj</MudNavLink>
+            <MudNavLink Href="Account/Register" Icon="@Icons.Material.Filled.PersonAdd">Rejestracja</MudNavLink>
+        </NotAuthorized>
+    </AuthorizeView>
+</MudNavMenu>

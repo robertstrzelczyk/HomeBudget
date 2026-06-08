@@ -1,0 +1,276 @@
+@page "/transactions"
+@attribute [Authorize]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Transakcje</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Spacing="2">
+    <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Size="Size.Large" Color="Color.Primary" />
+    <MudText Typo="Typo.h4">Transakcje</MudText>
+    <MudSpacer />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="StartAdd">
+        Dodaj
+    </MudButton>
+</MudStack>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="PreviousMonth" />
+        <MudText Typo="Typo.h6" Style="min-width:160px; text-align:center;">@PlFormat.MonthYear(_year, _month)</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="NextMonth" />
+        <MudSpacer />
+        <MudSelect T="string" Label="Typ" Value="_typeFilter" ValueChanged="OnTypeFilterChanged" Dense="true" Style="max-width:200px;">
+            <MudSelectItem T="string" Value="@("all")">Wszystkie</MudSelectItem>
+            <MudSelectItem T="string" Value="@("expense")">Wydatki</MudSelectItem>
+            <MudSelectItem T="string" Value="@("income")">Przychody</MudSelectItem>
+        </MudSelect>
+    </MudStack>
+</MudPaper>
+
+@if (_showForm)
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="3">
+        <MudText Typo="Typo.h6" Class="mb-3">@(_form.Id == 0 ? "Nowa transakcja" : "Edycja transakcji")</MudText>
+        <MudGrid>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="TransactionType" Label="Typ" Value="_form.Type" ValueChanged="OnFormTypeChanged" Dense="true">
+                    <MudSelectItem T="TransactionType" Value="TransactionType.Expense">Wydatek</MudSelectItem>
+                    <MudSelectItem T="TransactionType" Value="TransactionType.Income">Przychód</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="int" Label="Kategoria" @bind-Value="_form.CategoryId" Dense="true">
+                    @foreach (var c in FormCategories)
+                    {
+                        <MudSelectItem T="int" Value="c.Id">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal" Label="Kwota" @bind-Value="_form.Amount" Min="0" Format="N2" Adornment="Adornment.End" AdornmentText="zł" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudDatePicker Label="Data" @bind-Date="_form.Date" />
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudTextField T="string" Label="Opis" @bind-Value="_form.Description" />
+            </MudItem>
+        </MudGrid>
+        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2" Class="mt-3">
+            <MudButton OnClick="CancelForm">Anuluj</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_form.CategoryId == 0">Zapisz</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+<MudPaper Elevation="1">
+    <MudTable Items="_items" Hover="true" Dense="true" Loading="_loading" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>Data</MudTh>
+            <MudTh>Kategoria</MudTh>
+            <MudTh>Typ</MudTh>
+            <MudTh>Opis</MudTh>
+            <MudTh Style="text-align:right;">Kwota</MudTh>
+            <MudTh Style="text-align:right;">Akcje</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Data">@context.Date.ToString("dd.MM.yyyy")</MudTd>
+            <MudTd DataLabel="Kategoria">
+                <MudChip T="string" Size="Size.Small" Style="@($"background-color:{context.Category?.Color ?? "#9e9e9e"}; color:#fff;")">
+                    @(context.Category?.Name ?? "—")
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Typ">@(context.Type == TransactionType.Income ? "Przychód" : "Wydatek")</MudTd>
+            <MudTd DataLabel="Opis">@context.Description</MudTd>
+            <MudTd DataLabel="Kwota" Style="text-align:right;">
+                <MudText Color="@(context.Type == TransactionType.Income ? Color.Success : Color.Error)">
+                    @PlFormat.Money(context.Amount)
+                </MudText>
+            </MudTd>
+            <MudTd Style="text-align:right;">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => StartEdit(context))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteAsync(context))" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4">Brak transakcji w tym okresie.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private string _userId = "";
+    private int _year;
+    private int _month;
+    private string _typeFilter = "all";
+    private bool _loading = true;
+    private bool _showForm;
+
+    private List<Category> _categories = new();
+    private List<Transaction> _items = new();
+    private readonly TransactionForm _form = new();
+
+    private IEnumerable<Category> FormCategories => _categories.Where(c => c.Type == _form.Type);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = DateTime.Today;
+        _year = today.Year;
+        _month = today.Month;
+
+        if (AuthState is not null)
+        {
+            var state = await AuthState;
+            _userId = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        _categories = await db.Categories.Where(c => c.UserId == _userId).OrderBy(c => c.Name).ToListAsync();
+        await LoadItemsAsync();
+    }
+
+    private async Task LoadItemsAsync()
+    {
+        _loading = true;
+        var start = new DateOnly(_year, _month, 1);
+        var end = start.AddMonths(1);
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var query = db.Transactions
+            .Include(t => t.Category)
+            .Where(t => t.UserId == _userId && t.Date >= start && t.Date < end);
+
+        if (_typeFilter == "expense")
+        {
+            query = query.Where(t => t.Type == TransactionType.Expense);
+        }
+        else if (_typeFilter == "income")
+        {
+            query = query.Where(t => t.Type == TransactionType.Income);
+        }
+
+        _items = await query.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).ToListAsync();
+        _loading = false;
+    }
+
+    private async Task OnTypeFilterChanged(string value)
+    {
+        _typeFilter = value;
+        await LoadItemsAsync();
+    }
+
+    private void OnFormTypeChanged(TransactionType type)
+    {
+        _form.Type = type;
+        var first = _categories.FirstOrDefault(c => c.Type == type);
+        _form.CategoryId = first?.Id ?? 0;
+    }
+
+    private void StartAdd()
+    {
+        _form.Id = 0;
+        _form.Type = TransactionType.Expense;
+        _form.Amount = 0;
+        _form.Date = DateTime.Today;
+        _form.Description = null;
+        _form.CategoryId = _categories.FirstOrDefault(c => c.Type == TransactionType.Expense)?.Id ?? 0;
+        _showForm = true;
+    }
+
+    private void StartEdit(Transaction t)
+    {
+        _form.Id = t.Id;
+        _form.Type = t.Type;
+        _form.CategoryId = t.CategoryId;
+        _form.Amount = t.Amount;
+        _form.Date = t.Date.ToDateTime(TimeOnly.MinValue);
+        _form.Description = t.Description;
+        _showForm = true;
+    }
+
+    private void CancelForm() => _showForm = false;
+
+    private async Task SaveAsync()
+    {
+        if (_form.CategoryId == 0 || _form.Date is null)
+        {
+            Snackbar.Add("Uzupełnij kategorię i datę.", Severity.Warning);
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        if (_form.Id == 0)
+        {
+            db.Transactions.Add(new Transaction
+            {
+                UserId = _userId,
+                Type = _form.Type,
+                CategoryId = _form.CategoryId,
+                Amount = _form.Amount,
+                Date = DateOnly.FromDateTime(_form.Date.Value),
+                Description = _form.Description
+            });
+        }
+        else
+        {
+            var existing = await db.Transactions.FirstOrDefaultAsync(t => t.Id == _form.Id && t.UserId == _userId);
+            if (existing is not null)
+            {
+                existing.Type = _form.Type;
+                existing.CategoryId = _form.CategoryId;
+                existing.Amount = _form.Amount;
+                existing.Date = DateOnly.FromDateTime(_form.Date.Value);
+                existing.Description = _form.Description;
+            }
+        }
+
+        await db.SaveChangesAsync();
+        _showForm = false;
+        Snackbar.Add("Zapisano transakcję.", Severity.Success);
+        await LoadItemsAsync();
+    }
+
+    private async Task DeleteAsync(Transaction t)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var existing = await db.Transactions.FirstOrDefaultAsync(x => x.Id == t.Id && x.UserId == _userId);
+        if (existing is not null)
+        {
+            db.Transactions.Remove(existing);
+            await db.SaveChangesAsync();
+            Snackbar.Add("Usunięto transakcję.", Severity.Success);
+            await LoadItemsAsync();
+        }
+    }
+
+    private async Task PreviousMonth()
+    {
+        var d = new DateOnly(_year, _month, 1).AddMonths(-1);
+        _year = d.Year;
+        _month = d.Month;
+        await LoadItemsAsync();
+    }
+
+    private async Task NextMonth()
+    {
+        var d = new DateOnly(_year, _month, 1).AddMonths(1);
+        _year = d.Year;
+        _month = d.Month;
+        await LoadItemsAsync();
+    }
+
+    private sealed class TransactionForm
+    {
+        public int Id { get; set; }
+        public TransactionType Type { get; set; } = TransactionType.Expense;
+        public int CategoryId { get; set; }
+        public decimal Amount { get; set; }
+        public DateTime? Date { get; set; } = DateTime.Today;
+        public string? Description { get; set; }
+    }
+}

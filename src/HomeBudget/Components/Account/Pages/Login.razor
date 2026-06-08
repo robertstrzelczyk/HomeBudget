@@ -1,0 +1,94 @@
+@page "/Account/Login"
+@layout HomeBudget.Components.Account.Shared.AccountLayout
+@attribute [ExcludeFromInteractiveRouting]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using HomeBudget.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Logowanie</PageTitle>
+
+<h1 class="auth-title">Zaloguj się</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="auth-alert auth-alert-error">@errorMessage</div>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+    <DataAnnotationsValidator />
+
+    <div class="auth-field">
+        <label for="email">Email</label>
+        <InputText id="email" @bind-Value="Input.Email" class="auth-input" autocomplete="username" placeholder="ty@example.com" />
+        <ValidationMessage For="() => Input.Email" class="auth-validation" />
+    </div>
+
+    <div class="auth-field">
+        <label for="password">Hasło</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" class="auth-input" autocomplete="current-password" placeholder="Hasło" />
+        <ValidationMessage For="() => Input.Password" class="auth-validation" />
+    </div>
+
+    <label class="auth-checkbox">
+        <InputCheckbox @bind-Value="Input.RememberMe" />
+        <span>Zapamiętaj mnie</span>
+    </label>
+
+    <button type="submit" class="auth-button">Zaloguj się</button>
+</EditForm>
+
+<p class="auth-switch">Nie masz konta? <a href="Account/Register">Zarejestruj się</a></p>
+
+@code {
+    private string? errorMessage;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    private async Task LoginUser()
+    {
+        var result = await SignInManager.PasswordSignInAsync(
+            Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("Użytkownik zalogowany.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+
+        errorMessage = "Nieprawidłowy email lub hasło.";
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Podaj adres email.")]
+        [EmailAddress(ErrorMessage = "Nieprawidłowy adres email.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Podaj hasło.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; }
+    }
+}

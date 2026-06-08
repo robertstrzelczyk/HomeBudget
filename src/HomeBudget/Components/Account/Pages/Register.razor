@@ -1,0 +1,105 @@
+@page "/Account/Register"
+@layout HomeBudget.Components.Account.Shared.AccountLayout
+@attribute [ExcludeFromInteractiveRouting]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using HomeBudget.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ILogger<Register> Logger
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Rejestracja</PageTitle>
+
+<h1 class="auth-title">Załóż konto</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="auth-alert auth-alert-error">@errorMessage</div>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+    <DataAnnotationsValidator />
+
+    <div class="auth-field">
+        <label for="email">Email</label>
+        <InputText id="email" @bind-Value="Input.Email" class="auth-input" autocomplete="username" placeholder="ty@example.com" />
+        <ValidationMessage For="() => Input.Email" class="auth-validation" />
+    </div>
+
+    <div class="auth-field">
+        <label for="password">Hasło</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" class="auth-input" autocomplete="new-password" placeholder="Min. 6 znaków" />
+        <ValidationMessage For="() => Input.Password" class="auth-validation" />
+    </div>
+
+    <div class="auth-field">
+        <label for="confirm">Powtórz hasło</label>
+        <InputText id="confirm" type="password" @bind-Value="Input.ConfirmPassword" class="auth-input" autocomplete="new-password" placeholder="Powtórz hasło" />
+        <ValidationMessage For="() => Input.ConfirmPassword" class="auth-validation" />
+    </div>
+
+    <button type="submit" class="auth-button">Zarejestruj się</button>
+</EditForm>
+
+<p class="auth-switch">Masz już konto? <a href="Account/Login">Zaloguj się</a></p>
+
+@code {
+    private string? errorMessage;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private async Task RegisterUser()
+    {
+        var user = new ApplicationUser();
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+
+        var emailStore = (IUserEmailStore<ApplicationUser>)UserStore;
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            errorMessage = string.Join(" ", result.Errors.Select(e => e.Description));
+            return;
+        }
+
+        Logger.LogInformation("Utworzono nowe konto użytkownika.");
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        await using (var db = await DbFactory.CreateDbContextAsync())
+        {
+            db.Categories.AddRange(DefaultData.CategoriesFor(userId));
+            await db.SaveChangesAsync();
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        RedirectManager.RedirectTo(ReturnUrl);
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Podaj adres email.")]
+        [EmailAddress(ErrorMessage = "Nieprawidłowy adres email.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Podaj hasło.")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Hasło musi mieć co najmniej 6 znaków.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Compare(nameof(Password), ErrorMessage = "Hasła nie są takie same.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

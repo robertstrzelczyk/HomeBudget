@@ -1,0 +1,126 @@
+html, body {
+    margin: 0;
+    font-family: 'Roboto', 'Segoe UI', sans-serif;
+}
+
+/* ---------- Auth pages (static, no MudBlazor) ---------- */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2e7d32 0%, #1565c0 100%);
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    padding: 2.25rem 2rem;
+    box-sizing: border-box;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-bottom: 1.25rem;
+}
+
+.auth-logo { font-size: 1.6rem; }
+
+.auth-title {
+    font-size: 1.4rem;
+    margin: 0 0 1.25rem;
+    color: #222;
+    text-align: center;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.auth-field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.35rem;
+}
+
+.auth-input {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #cfd8dc;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.auth-input:focus { border-color: #2e7d32; }
+
+.auth-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 1.25rem;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 0.8rem;
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.auth-button:hover { background: #256528; }
+
+.auth-switch {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.auth-switch a { color: #1565c0; text-decoration: none; font-weight: 600; }
+.auth-switch a:hover { text-decoration: underline; }
+
+.auth-validation { color: #d32f2f; font-size: 0.8rem; margin-top: 0.25rem; }
+
+.auth-alert {
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.auth-alert-error { background: #fdecea; color: #b71c1c; }
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffdddd;
+    padding: 0.75rem 1.25rem;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}

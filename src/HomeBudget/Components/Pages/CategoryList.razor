@@ -1,0 +1,27 @@
+<MudPaper Elevation="1" Class="mb-4">
+    <MudList T="Category" Dense="true">
+        @foreach (var c in Items)
+        {
+            <MudListItem T="Category">
+                <div class="d-flex align-center" style="width:100%;">
+                    <MudAvatar Size="Size.Small" Style="@($"background-color:{c.Color};")" Class="mr-3" />
+                    <MudText>@c.Name</MudText>
+                    <MudSpacer />
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => OnEdit.InvokeAsync(c))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => OnDelete.InvokeAsync(c))" />
+                </div>
+            </MudListItem>
+        }
+    </MudList>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<Category> Items { get; set; } = Enumerable.Empty<Category>();
+
+    [Parameter]
+    public EventCallback<Category> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<Category> OnDelete { get; set; }
+}

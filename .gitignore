@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## Env
+.env
+
+## OS
+.DS_Store
+Thumbs.db

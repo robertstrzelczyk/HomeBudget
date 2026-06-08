@@ -1,0 +1,172 @@
+@page "/categories"
+@attribute [Authorize]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Kategorie</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Spacing="2">
+    <MudIcon Icon="@Icons.Material.Filled.Category" Size="Size.Large" Color="Color.Primary" />
+    <MudText Typo="Typo.h4">Kategorie</MudText>
+    <MudSpacer />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="StartAdd">
+        Dodaj
+    </MudButton>
+</MudStack>
+
+@if (_showForm)
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="3">
+        <MudText Typo="Typo.h6" Class="mb-3">@(_form.Id == 0 ? "Nowa kategoria" : "Edycja kategorii")</MudText>
+        <MudGrid>
+            <MudItem xs="12" sm="5">
+                <MudTextField T="string" Label="Nazwa" @bind-Value="_form.Name" />
+            </MudItem>
+            <MudItem xs="12" sm="3">
+                <MudSelect T="TransactionType" Label="Typ" @bind-Value="_form.Type" Dense="true">
+                    <MudSelectItem T="TransactionType" Value="TransactionType.Expense">Wydatek</MudSelectItem>
+                    <MudSelectItem T="TransactionType" Value="TransactionType.Income">Przychód</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudTextField T="string" Label="Kolor (hex)" @bind-Value="_form.Color" />
+                    <MudAvatar Size="Size.Small" Style="@($"background-color:{_form.Color};")" />
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2" Class="mt-3">
+            <MudButton OnClick="@(() => _showForm = false)">Anuluj</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="string.IsNullOrWhiteSpace(_form.Name)">Zapisz</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+<MudGrid>
+    <MudItem xs="12" md="6">
+        <MudText Typo="Typo.h6" Class="mb-2">Wydatki</MudText>
+        @if (_categories.Any(c => c.Type == TransactionType.Expense))
+        {
+            <CategoryList Items="_categories.Where(c => c.Type == TransactionType.Expense)" OnEdit="StartEdit" OnDelete="DeleteAsync" />
+        }
+        else
+        {
+            <MudText Color="Color.Secondary">Brak kategorii wydatków.</MudText>
+        }
+    </MudItem>
+    <MudItem xs="12" md="6">
+        <MudText Typo="Typo.h6" Class="mb-2">Przychody</MudText>
+        @if (_categories.Any(c => c.Type == TransactionType.Income))
+        {
+            <CategoryList Items="_categories.Where(c => c.Type == TransactionType.Income)" OnEdit="StartEdit" OnDelete="DeleteAsync" />
+        }
+        else
+        {
+            <MudText Color="Color.Secondary">Brak kategorii przychodów.</MudText>
+        }
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private string _userId = "";
+    private List<Category> _categories = new();
+    private bool _showForm;
+    private readonly CategoryForm _form = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is not null)
+        {
+            var state = await AuthState;
+            _userId = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        _categories = await db.Categories.Where(c => c.UserId == _userId).OrderBy(c => c.Name).ToListAsync();
+    }
+
+    private void StartAdd()
+    {
+        _form.Id = 0;
+        _form.Name = "";
+        _form.Type = TransactionType.Expense;
+        _form.Color = "#1976d2";
+        _showForm = true;
+    }
+
+    private void StartEdit(Category c)
+    {
+        _form.Id = c.Id;
+        _form.Name = c.Name;
+        _form.Type = c.Type;
+        _form.Color = c.Color;
+        _showForm = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        if (_form.Id == 0)
+        {
+            db.Categories.Add(new Category
+            {
+                UserId = _userId,
+                Name = _form.Name.Trim(),
+                Type = _form.Type,
+                Color = string.IsNullOrWhiteSpace(_form.Color) ? "#1976d2" : _form.Color
+            });
+        }
+        else
+        {
+            var existing = await db.Categories.FirstOrDefaultAsync(c => c.Id == _form.Id && c.UserId == _userId);
+            if (existing is not null)
+            {
+                existing.Name = _form.Name.Trim();
+                existing.Type = _form.Type;
+                existing.Color = string.IsNullOrWhiteSpace(_form.Color) ? "#1976d2" : _form.Color;
+            }
+        }
+
+        await db.SaveChangesAsync();
+        _showForm = false;
+        Snackbar.Add("Zapisano kategorię.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(Category c)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var hasTx = await db.Transactions.AnyAsync(t => t.CategoryId == c.Id);
+        if (hasTx)
+        {
+            Snackbar.Add("Nie można usunąć kategorii powiązanej z transakcjami.", Severity.Warning);
+            return;
+        }
+
+        var existing = await db.Categories.FirstOrDefaultAsync(x => x.Id == c.Id && x.UserId == _userId);
+        if (existing is not null)
+        {
+            db.Categories.Remove(existing);
+            await db.SaveChangesAsync();
+            Snackbar.Add("Usunięto kategorię.", Severity.Success);
+            await LoadAsync();
+        }
+    }
+
+    private sealed class CategoryForm
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public TransactionType Type { get; set; } = TransactionType.Expense;
+        public string Color { get; set; } = "#1976d2";
+    }
+}
