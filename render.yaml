@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: homebudget
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Connection string do bazy Neon (format .NET / Npgsql).
+      # Ustaw wartość w panelu Render (Environment) — nie trzymaj jej w repo.
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
