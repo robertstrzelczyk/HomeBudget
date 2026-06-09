@@ -25,15 +25,15 @@ else
 {
     <MudGrid>
         <MudItem xs="12" sm="6" md="4">
-            <StatCard CssClass="stat-income" Label="Przychody" Value="@PlFormat.Money(_summary.Income)"
+            <StatCard Accent="income" Label="Przychody" Value="@PlFormat.Money(_summary.Income)"
                       Icon="@Icons.Material.Filled.TrendingUp" />
         </MudItem>
         <MudItem xs="12" sm="6" md="4">
-            <StatCard CssClass="stat-expense" Label="Wydatki" Value="@PlFormat.Money(_summary.Expense)"
+            <StatCard Accent="expense" Label="Wydatki" Value="@PlFormat.Money(_summary.Expense)"
                       Icon="@Icons.Material.Filled.TrendingDown" />
         </MudItem>
         <MudItem xs="12" sm="6" md="4">
-            <StatCard CssClass="@(_summary.Balance >= 0 ? "stat-balance" : "stat-balance-negative")" Label="Bilans"
+            <StatCard Accent="@(_summary.Balance >= 0 ? "balance" : "balance-neg")" Label="Bilans"
                       Value="@PlFormat.Money(_summary.Balance)"
                       Icon="@Icons.Material.Filled.AccountBalanceWallet"
                       Sub="@(_summary.Balance >= 0 ? "Na plusie" : "Na minusie")" />

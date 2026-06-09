@@ -8,9 +8,10 @@
 <MudLayout>
     <MudAppBar Elevation="0" Color="Color.Surface" Class="hb-appbar">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Default" Edge="Edge.Start" OnClick="ToggleDrawer" />
-        <MudText Typo="Typo.h6" Class="hb-brand ml-2">
-            <span>💰</span><span>Domowy Budżet</span>
-        </MudText>
+        <span class="hb-brand ml-2">
+            <span class="hb-logo"><MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" /></span>
+            <span>Domowy Budżet</span>
+        </span>
         <MudSpacer />
         <MudTooltip Text="@(_isDarkMode ? "Tryb jasny" : "Tryb ciemny")">
             <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
@@ -33,7 +34,7 @@
 
     <MudDrawer @bind-Open="_drawerOpen" Elevation="0" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Responsive">
         <div class="hb-drawer-header">
-            <span class="hb-drawer-logo">💰</span>
+            <span class="hb-logo"><MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small" /></span>
             <span>Domowy Budżet</span>
         </div>
         <MudDivider Class="my-2" />
@@ -59,42 +60,42 @@
         },
         PaletteLight = new PaletteLight
         {
-            Primary = "#6366f1",
-            Secondary = "#14b8a6",
-            Tertiary = "#8b5cf6",
-            Background = "#f4f6fb",
-            BackgroundGray = "#eef1f7",
+            Primary = "#4f46e5",
+            Secondary = "#0f172a",
+            Tertiary = "#6366f1",
+            Background = "#f6f7f9",
+            BackgroundGray = "#eef0f4",
             Surface = "#ffffff",
-            AppbarBackground = "#ffffffcc",
-            AppbarText = "#1e293b",
+            AppbarBackground = "#ffffff",
+            AppbarText = "#0f172a",
             DrawerBackground = "#ffffff",
             DrawerText = "#334155",
             DrawerIcon = "#64748b",
-            TextPrimary = "#1e293b",
+            TextPrimary = "#0f172a",
             TextSecondary = "#64748b",
             ActionDefault = "#64748b",
-            Success = "#16a34a",
-            Error = "#ef4444",
-            LinesDefault = "#e2e8f0"
+            Success = "#059669",
+            Error = "#e11d48",
+            LinesDefault = "#e8eaed"
         },
         PaletteDark = new PaletteDark
         {
             Primary = "#818cf8",
-            Secondary = "#2dd4bf",
+            Secondary = "#e2e8f0",
             Tertiary = "#a78bfa",
-            Background = "#0f172a",
-            BackgroundGray = "#0b1220",
-            Surface = "#1e293b",
-            AppbarBackground = "#1e293bcc",
+            Background = "#0b0f1a",
+            BackgroundGray = "#0e1422",
+            Surface = "#141a27",
+            AppbarBackground = "#141a27",
             AppbarText = "#e2e8f0",
-            DrawerBackground = "#1e293b",
+            DrawerBackground = "#141a27",
             DrawerText = "#cbd5e1",
             DrawerIcon = "#94a3b8",
-            TextPrimary = "#e2e8f0",
+            TextPrimary = "#e5e7eb",
             TextSecondary = "#94a3b8",
-            Success = "#22c55e",
-            Error = "#f87171",
-            LinesDefault = "#334155"
+            Success = "#34d399",
+            Error = "#fb7185",
+            LinesDefault = "#243049"
         }
     };
 

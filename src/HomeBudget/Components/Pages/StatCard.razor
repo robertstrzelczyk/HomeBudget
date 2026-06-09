@@ -1,9 +1,11 @@
-<div class="stat-card @CssClass">
-    <div class="stat-card__icon">
-        <MudIcon Icon="@Icon" Size="Size.Large" />
+<div class="stat-card">
+    <div class="stat-card__head">
+        <span class="stat-badge stat-badge--@Accent">
+            <MudIcon Icon="@Icon" Size="Size.Medium" />
+        </span>
+        <span class="stat-card__label">@Label</span>
     </div>
-    <div class="stat-card__label">@Label</div>
-    <div class="stat-card__value">@Value</div>
+    <div class="stat-card__value stat-value--@Accent">@Value</div>
     @if (!string.IsNullOrEmpty(Sub))
     {
         <div class="stat-card__sub">@Sub</div>
@@ -14,6 +16,6 @@
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public string Value { get; set; } = "";
     [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Circle;
-    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter] public string Accent { get; set; } = "balance";
     [Parameter] public string? Sub { get; set; }
 }
