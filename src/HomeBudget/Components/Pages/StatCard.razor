@@ -1,0 +1,19 @@
+<div class="stat-card @CssClass">
+    <div class="stat-card__icon">
+        <MudIcon Icon="@Icon" Size="Size.Large" />
+    </div>
+    <div class="stat-card__label">@Label</div>
+    <div class="stat-card__value">@Value</div>
+    @if (!string.IsNullOrEmpty(Sub))
+    {
+        <div class="stat-card__sub">@Sub</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Circle;
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter] public string? Sub { get; set; }
+}

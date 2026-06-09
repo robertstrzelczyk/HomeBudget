@@ -4,82 +4,87 @@
 
 <PageTitle>Pulpit</PageTitle>
 
-<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Spacing="2">
-    <MudIcon Icon="@Icons.Material.Filled.Dashboard" Size="Size.Large" Color="Color.Primary" />
-    <MudText Typo="Typo.h4">Pulpit</MudText>
+<div class="d-flex align-center flex-wrap gap-2 mb-6">
+    <MudIcon Icon="@Icons.Material.Filled.SpaceDashboard" Size="Size.Large" Color="Color.Primary" Class="mr-2" />
+    <MudText Typo="Typo.h4" Class="hb-page-title">Pulpit</MudText>
     <MudSpacer />
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="PreviousMonth" />
-    <MudText Typo="Typo.h6" Style="min-width:160px; text-align:center;">@PlFormat.MonthYear(_year, _month)</MudText>
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="NextMonth" />
-</MudStack>
+    <MudPaper Elevation="0" Class="d-flex align-center px-2" Style="border-radius:999px; border:1px solid var(--mud-palette-lines-default);">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="PreviousMonth" />
+        <MudText Typo="Typo.subtitle1" Style="min-width:150px; text-align:center; font-weight:600;">@PlFormat.MonthYear(_year, _month)</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="NextMonth" />
+    </MudPaper>
+</div>
 
 @if (_summary is null)
 {
-    <MudProgressCircular Indeterminate="true" />
+    <div class="d-flex justify-center pa-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    </div>
 }
 else
 {
     <MudGrid>
-        <MudItem xs="12" sm="4">
-            <MudPaper Class="pa-4" Elevation="2">
-                <MudText Typo="Typo.overline" Color="Color.Success">Przychody</MudText>
-                <MudText Typo="Typo.h5" Color="Color.Success">@PlFormat.Money(_summary.Income)</MudText>
-            </MudPaper>
+        <MudItem xs="12" sm="6" md="4">
+            <StatCard CssClass="stat-income" Label="Przychody" Value="@PlFormat.Money(_summary.Income)"
+                      Icon="@Icons.Material.Filled.TrendingUp" />
         </MudItem>
-        <MudItem xs="12" sm="4">
-            <MudPaper Class="pa-4" Elevation="2">
-                <MudText Typo="Typo.overline" Color="Color.Error">Wydatki</MudText>
-                <MudText Typo="Typo.h5" Color="Color.Error">@PlFormat.Money(_summary.Expense)</MudText>
-            </MudPaper>
+        <MudItem xs="12" sm="6" md="4">
+            <StatCard CssClass="stat-expense" Label="Wydatki" Value="@PlFormat.Money(_summary.Expense)"
+                      Icon="@Icons.Material.Filled.TrendingDown" />
         </MudItem>
-        <MudItem xs="12" sm="4">
-            <MudPaper Class="pa-4" Elevation="2">
-                <MudText Typo="Typo.overline">Bilans</MudText>
-                <MudText Typo="Typo.h5" Color="@(_summary.Balance >= 0 ? Color.Success : Color.Error)">
-                    @PlFormat.Money(_summary.Balance)
-                </MudText>
-            </MudPaper>
+        <MudItem xs="12" sm="6" md="4">
+            <StatCard CssClass="@(_summary.Balance >= 0 ? "stat-balance" : "stat-balance-negative")" Label="Bilans"
+                      Value="@PlFormat.Money(_summary.Balance)"
+                      Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                      Sub="@(_summary.Balance >= 0 ? "Na plusie" : "Na minusie")" />
         </MudItem>
 
-        <MudItem xs="12" md="6">
-            <MudPaper Class="pa-4" Elevation="2" Style="height:100%;">
-                <MudText Typo="Typo.h6" Class="mb-3">Wydatki wg kategorii</MudText>
+        <MudItem xs="12" md="5">
+            <MudPaper Class="pa-5 hb-card" Elevation="0" Style="height:100%;">
+                <MudText Typo="Typo.h6" Class="mb-4" Style="font-weight:700;">Struktura wydatków</MudText>
                 @if (_donutData.Length == 0)
                 {
-                    <MudText Color="Color.Secondary">Brak wydatków w tym miesiącu.</MudText>
+                    <div class="d-flex flex-column align-center justify-center" style="min-height:240px; opacity:.6;">
+                        <MudIcon Icon="@Icons.Material.Filled.PieChartOutline" Size="Size.Large" />
+                        <MudText Class="mt-2">Brak wydatków w tym miesiącu</MudText>
+                    </div>
                 }
                 else
                 {
                     <div class="d-flex justify-center">
-                        <MudChart T="double" ChartType="ChartType.Donut" Width="280px" Height="280px"
+                        <MudChart T="double" ChartType="ChartType.Donut" Width="260px" Height="260px"
                                   InputData="_donutData" InputLabels="_donutLabels" />
                     </div>
                 }
             </MudPaper>
         </MudItem>
 
-        <MudItem xs="12" md="6">
-            <MudPaper Class="pa-4" Elevation="2" Style="height:100%;">
-                <MudText Typo="Typo.h6" Class="mb-3">Top kategorie wydatków</MudText>
+        <MudItem xs="12" md="7">
+            <MudPaper Class="pa-5 hb-card" Elevation="0" Style="height:100%;">
+                <MudText Typo="Typo.h6" Class="mb-4" Style="font-weight:700;">Największe kategorie wydatków</MudText>
                 @if (_summary.ExpenseByCategory.Count == 0)
                 {
                     <MudText Color="Color.Secondary">Brak danych.</MudText>
                 }
                 else
                 {
-                    <MudList T="string" Dense="true">
-                        @foreach (var c in _summary.ExpenseByCategory.Take(6))
-                        {
-                            <MudListItem T="string">
-                                <div class="d-flex align-center" style="width:100%;">
-                                    <MudAvatar Size="Size.Small" Style="@($"background-color:{c.Color};")" Class="mr-3" />
-                                    <MudText>@c.CategoryName</MudText>
-                                    <MudSpacer />
-                                    <MudText>@PlFormat.Money(c.Total)</MudText>
+                    @foreach (var c in _summary.ExpenseByCategory.Take(7))
+                    {
+                        var pct = _summary.Expense > 0 ? (double)(c.Total / _summary.Expense) * 100 : 0;
+                        <div class="cat-row">
+                            <span class="cat-dot" style="@($"background:{c.Color};")"></span>
+                            <div style="flex:1 1 auto; min-width:0;">
+                                <div class="d-flex justify-space-between" style="margin-bottom:4px;">
+                                    <MudText Typo="Typo.body2" Style="font-weight:600;">@c.CategoryName</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@pct.ToString("0")%</MudText>
                                 </div>
-                            </MudListItem>
-                        }
-                    </MudList>
+                                <div class="cat-bar-track">
+                                    <div class="cat-bar-fill" style="@($"width:{pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%; background:{c.Color};")"></div>
+                                </div>
+                            </div>
+                            <span class="cat-amount">@PlFormat.Money(c.Total)</span>
+                        </div>
+                    }
                 }
             </MudPaper>
         </MudItem>

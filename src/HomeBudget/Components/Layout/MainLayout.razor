@@ -6,29 +6,37 @@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="ToggleDrawer" />
-        <MudText Typo="Typo.h6" Class="ml-2">Domowy Budżet</MudText>
+    <MudAppBar Elevation="0" Color="Color.Surface" Class="hb-appbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Default" Edge="Edge.Start" OnClick="ToggleDrawer" />
+        <MudText Typo="Typo.h6" Class="hb-brand ml-2">
+            <span>💰</span><span>Domowy Budżet</span>
+        </MudText>
         <MudSpacer />
-        <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
-                       Color="Color.Inherit" OnClick="@(() => _isDarkMode = !_isDarkMode)" />
+        <MudTooltip Text="@(_isDarkMode ? "Tryb jasny" : "Tryb ciemny")">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Default" OnClick="@(() => _isDarkMode = !_isDarkMode)" />
+        </MudTooltip>
         <AuthorizeView>
             <Authorized>
-                <MudText Class="mx-3 d-none d-sm-flex" Style="align-self:center;">@context.User.Identity?.Name</MudText>
-                <form action="Account/Logout" method="post">
+                <MudChip T="string" Variant="Variant.Text" Color="Color.Primary" Icon="@Icons.Material.Filled.AccountCircle" Class="d-none d-sm-flex">
+                    @context.User.Identity?.Name
+                </MudChip>
+                <form action="Account/Logout" method="post" class="d-flex">
                     <AntiforgeryToken />
                     <input type="hidden" name="returnUrl" value="Account/Login" />
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Inherit"
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Default"
                                StartIcon="@Icons.Material.Filled.Logout">Wyloguj</MudButton>
                 </form>
             </Authorized>
         </AuthorizeView>
     </MudAppBar>
 
-    <MudDrawer @bind-Open="_drawerOpen" Elevation="2" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Responsive">
-        <MudDrawerHeader>
-            <MudText Typo="Typo.subtitle1">Menu</MudText>
-        </MudDrawerHeader>
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="0" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Responsive">
+        <div class="hb-drawer-header">
+            <span class="hb-drawer-logo">💰</span>
+            <span>Domowy Budżet</span>
+        </div>
+        <MudDivider Class="my-2" />
         <NavMenu />
     </MudDrawer>
 
@@ -42,18 +50,51 @@
 @code {
     private bool _drawerOpen = true;
     private bool _isDarkMode;
+
     private readonly MudTheme _theme = new()
     {
+        LayoutProperties = new LayoutProperties
+        {
+            DefaultBorderRadius = "14px"
+        },
         PaletteLight = new PaletteLight
         {
-            Primary = "#2e7d32",
-            Secondary = "#1565c0",
-            AppbarBackground = "#2e7d32"
+            Primary = "#6366f1",
+            Secondary = "#14b8a6",
+            Tertiary = "#8b5cf6",
+            Background = "#f4f6fb",
+            BackgroundGray = "#eef1f7",
+            Surface = "#ffffff",
+            AppbarBackground = "#ffffffcc",
+            AppbarText = "#1e293b",
+            DrawerBackground = "#ffffff",
+            DrawerText = "#334155",
+            DrawerIcon = "#64748b",
+            TextPrimary = "#1e293b",
+            TextSecondary = "#64748b",
+            ActionDefault = "#64748b",
+            Success = "#16a34a",
+            Error = "#ef4444",
+            LinesDefault = "#e2e8f0"
         },
         PaletteDark = new PaletteDark
         {
-            Primary = "#66bb6a",
-            Secondary = "#42a5f5"
+            Primary = "#818cf8",
+            Secondary = "#2dd4bf",
+            Tertiary = "#a78bfa",
+            Background = "#0f172a",
+            BackgroundGray = "#0b1220",
+            Surface = "#1e293b",
+            AppbarBackground = "#1e293bcc",
+            AppbarText = "#e2e8f0",
+            DrawerBackground = "#1e293b",
+            DrawerText = "#cbd5e1",
+            DrawerIcon = "#94a3b8",
+            TextPrimary = "#e2e8f0",
+            TextSecondary = "#94a3b8",
+            Success = "#22c55e",
+            Error = "#f87171",
+            LinesDefault = "#334155"
         }
     };
 
